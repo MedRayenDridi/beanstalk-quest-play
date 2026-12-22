@@ -2,9 +2,14 @@
 
 /* one accent color at a time; everything else is black, grey or white */
 /* sky of each area: dark valley, pale fog halfway up, black space above the summit */
-const SKY = ['#29292b','#39393c','#4a4a4d','#58585b','#49494c','#363639','#252527','#161617','#09090a'];
+const SKY_BASE = ['#29292b','#39393c','#4a4a4d','#58585b','#49494c','#363639','#252527','#161617','#09090a'];
+const SKY = [...SKY_BASE];
+/* each track can tint the greys towards its own color */
+const hexMix = (a, b, k) => '#' + [1,3,5].map(i => Math.round(parseInt(a.slice(i,i+2),16)*(1-k) + parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+function tintSky(tint) { SKY_BASE.forEach((c, i) => SKY[i] = tint ? hexMix(c, tint, .16 - i*.008) : c); }
 
 const THEMES = {
+  auto:    { name:'Track colors', cost:0, c:null },
   meadow:  { name:'Leaf',    cost:0,   c:'#8ddf6b', ink:'#0d1a07' },
   ember:   { name:'Ember',   cost:100,   c:'#ff7a5c', ink:'#2b0c05' },
   glacier: { name:'Glacier', cost:60,  c:'#7fe3f2', ink:'#04262c' },

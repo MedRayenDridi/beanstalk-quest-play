@@ -4,6 +4,7 @@
  */
 TRACK_DEFS.push({
 id: 'java', name: 'Java', icon: 'coffee',
+palette: { c:'#f89820', ink:'#2b1500', tint:'#8a4b1f' },
 tagline: L('The language under Spring. Start here if you are new to programming.', 'Le langage sous Spring. Commence ici si tu débutes en programmation.'),
 courseTitle: ['Java from zero', 'Java à partir de zéro'],
 intro: ['Learn Java by building Pocket, an expense tracker that runs in your terminal and saves to a file. Install Java and you are ready.', 'Apprends Java en construisant Pocket, un suivi de dépenses qui tourne dans ton terminal et enregistre dans un fichier. Installe Java et c\'est parti.'],

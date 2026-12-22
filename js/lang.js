@@ -21,6 +21,7 @@ function setLang(l) {
 /* Spring Boot keeps its original files; every other track is written with L() and resolved here. */
 const SPRING = {
   id:'spring', name:'Spring Boot', icon:'leaf',
+  palette: { c:'#8ddf6b', ink:'#0d1a07', tint:null },
   tagline: L('Build web APIs with the most used Java framework.', 'Construis des API web avec le framework Java le plus utilisé.'),
   courseTitle: ['Spring Boot from zero', 'Spring Boot à partir de zéro'],
   intro: ['New to Spring? Start here. In 12 short chapters you build one real project, a to-do API, on your own computer. You only need basic Java.', 'Tu débutes avec Spring ? Commence ici. En 12 chapitres courts, tu construis un vrai projet, une API de tâches, sur ton ordinateur. Il te faut seulement les bases de Java.'],

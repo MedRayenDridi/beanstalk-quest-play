@@ -8,7 +8,7 @@ const paint = code => code.replace(new RegExp(`(//[^\\n]*|(?<=^|\\n|\\s)#[^\\n]*
   (m,c,s,a,k) => c?`<span class="c">${esc(c)}</span>`:s?`<span class="s">${esc(s)}</span>`:a?`<span class="a">${a}</span>`:k?`<span class="k">${k}</span>`:esc(m));
 
 /* ---------- saving: Spring backend when it is there, browser storage always ---------- */
-const FRESH = { xp:0, coins:0, stars:{}, boss:{}, miss:[], labs:{}, course:{}, os:'', track:'', themes:['meadow'], theme:'meadow', look:0, lang:'', streak:0, day:'', sound:true };
+const FRESH = { xp:0, coins:0, stars:{}, boss:{}, miss:[], labs:{}, course:{}, os:'', track:'', themes:['auto','meadow'], theme:'auto', look:0, lang:'', streak:0, day:'', sound:true };
 let S = { ...FRESH }, server = false, timer;
 const KEY = 'beanstalk-quest';
 const saveServer = () => { if (server) fetch('api/save', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ xp:S.xp, state:JSON.stringify(S) }) }).catch(()=>{}); };
@@ -23,7 +23,9 @@ async function load() {
   } catch {}
   const best = [mine, theirs].filter(Boolean).sort((a,b) => (b.xp||0)-(a.xp||0))[0];
   S = { ...FRESH, ...best };
-  if (S.look!==2) { S.look=2; if (!S.themes.includes('meadow')) S.themes.push('meadow'); S.theme='meadow'; }
+  if ((S.look|0) < 2) { if (!S.themes.includes('meadow')) S.themes.push('meadow'); S.theme='meadow'; }
+  if ((S.look|0) < 3) { if (!S.themes.includes('auto')) S.themes.unshift('auto'); if (S.theme==='meadow') S.theme='auto'; }
+  S.look = 3;
   if (!THEMES[S.theme]) S.theme = 'meadow';
   setLang(S.lang || ((navigator.language||'').startsWith('fr') ? 'fr' : 'en'));
   setTrack(S.track || 'spring');
@@ -68,8 +70,10 @@ const rank = () => 1 + Math.floor(Math.sqrt(S.xp/60));
 let shown = {};
 function hud() {
   const grew = k => { const up = k in shown && S[k]>shown[k]; shown[k]=S[k]; return up ? 'up' : ''; };
-  const th=THEMES[S.theme], root=document.documentElement.style;
-  root.setProperty('--acc',th.c); root.setProperty('--acc-ink',th.ink); root.setProperty('--empty',JSON.stringify(t('First step goes here')));
+  const th = S.theme==='auto' ? TRACK.palette : { ...THEMES[S.theme], tint:null }, root=document.documentElement.style;
+  root.setProperty('--acc',th.c); root.setProperty('--acc-ink',th.ink); root.setProperty('--tint', th.tint || '#0b0b0c');
+  if (hud.tint !== th.tint) { hud.tint = th.tint; tintSky(th.tint); }
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', th.tint ? hexMix('#0b0b0c', th.tint, .12) : '#0b0b0c'); root.setProperty('--empty',JSON.stringify(t('First step goes here')));
   $('#stats').innerHTML = `<span class="rank">${t('Level {0}',rank())}</span><span class="${grew('streak')}" title="${t('Days in a row')}">${ICON.day}${S.streak}</span><span class="${grew('coins')}" title="${t('Coins')}">${ICON.coin}${S.coins}</span><button id="lang" lang="${LANG==='fr'?'en':'fr'}" aria-label="${LANG==='fr'?'Switch to English':'Passer en français'}">${LANG==='fr'?'EN':'FR'}</button><button id="snd" aria-label="${t(S.sound?'Sound on':'Sound off')}">${ICON.sound(S.sound)}</button>`;
   $('#lang').onclick = () => { S.lang = LANG==='fr'?'en':'fr'; setLang(S.lang); const y=scrollY; save(); route(); scrollTo(0,y); };
   [['#course','Course'],['#climb','Climb'],['#cards','Cards'],['#missions','Missions'],['#themes','Themes']].forEach(([h,x]) => $(`#nav a[href="${h}"]`).innerHTML = `${ico(NAV_ICONS[h])}<span>${t(x)}</span>`); movePill();
@@ -137,8 +141,8 @@ function missions() {
   });
 }
 function themes() {
-  $('#view').innerHTML = `<div class="page"><h1>${t('Themes')}</h1><p>${t('You are level {0} with {1} XP. Spend your {2} coins on a new accent color.',rank(),S.xp,S.coins)}</p><div class="swatches">${Object.entries(THEMES).map(([id,th],i) => { const own=S.themes.includes(id), on=S.theme===id;
-    return `<button class="swatch ${on?'on':''}" data-id="${id}" aria-pressed="${on}" style="--c:${th.c};background:linear-gradient(${SKY[i+2]},${SKY[i+1]})">${mountains(i+1)}<b>${t(th.name)}</b><span>${on?t('In use'):own?t('Use this theme'):t('{0} coins',th.cost)}</span><u></u></button>`; }).join('')}</div></div>`;
+  $('#view').innerHTML = `<div class="page"><h1>${t('Themes')}</h1><p>${t('You are level {0} with {1} XP. Spend your {2} coins on a new accent color.',rank(),S.xp,S.coins)}</p><div class="swatches">${Object.entries(THEMES).map(([id,th0],i) => { const own=S.themes.includes(id), on=S.theme===id, th = id==='auto' ? { ...th0, c:TRACK.palette.c } : th0;
+    return `<button class="swatch ${on?'on':''}" data-id="${id}" aria-pressed="${on}" style="--c:${th.c};background:linear-gradient(${SKY[i+2]},${SKY[i+1]})">${mountains(i+1)}<b>${t(th.name)}</b><span>${on?t('In use'):id==='auto'?t('Changes with the track'):own?t('Use this theme'):t('{0} coins',th.cost)}</span><u></u></button>`; }).join('')}</div></div>`;
   $$('.swatch').forEach(b => b.onclick = () => {
     const id=b.dataset.id, th=THEMES[id];
     if (!S.themes.includes(id)) { if (S.coins<th.cost) { sfx.no(); return toast(t('You need {0} more coins',th.cost-S.coins)); } S.coins-=th.cost; S.themes.push(id); }
@@ -199,6 +203,7 @@ function trackRow() {
 function switchTrack(id) {
   if (id===TRACK.id) return;
   S.track = id; setTrack(id); save(); sfx.ok(0);
+  if (!calm && S.theme==='auto') { const f=document.createElement('i'); f.className='swap'; document.body.append(f); f.addEventListener('animationend',()=>f.remove()); }
   route(); scrollTo(0,0); toast(t('Track: {0}', TRACK.name));
 }
 document.addEventListener('click', e => {
