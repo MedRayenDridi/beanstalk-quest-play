@@ -480,3 +480,106 @@ body.v-home,body.v-profile,body.v-cards,body.v-chapter{background:color-mix(in o
 .final-card .x{position:absolute;right:14px;top:14px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%}.final-card .x:hover{background:rgba(255,255,255,.1)}.final-card .x svg{width:22px}
 @media(max-width:860px){.showcase{grid-template-columns:minmax(0,1fr)}.term{transform:none}.term-body{height:250px;font-size:12.5px}.peak-top{padding-top:60px;padding-bottom:70px}.showcase .term{order:-1}.showcase.first{padding:20px}}
 @media(max-width:860px){.final-card{padding-top:64px}}
+
+/* ===== v1.6: living mountain, guidance, depth ===== */
+/* aurora behind every page, tinted by the track */
+#aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.16;background:var(--acc);animation:drift 26s ease-in-out infinite alternate}
+#aurora i:nth-child(1){left:-18vmax;top:-22vmax}
+#aurora i:nth-child(2){right:-24vmax;top:10vh;background:var(--tint,#555);opacity:.22;animation-duration:34s;animation-delay:-8s}
+#aurora i:nth-child(3){left:20vw;bottom:-34vmax;opacity:.09;animation-duration:40s;animation-delay:-16s}
+@keyframes drift{50%{transform:translate(8vmax,6vmax) scale(1.12)}100%{transform:translate(-6vmax,10vmax) scale(.92)}}
+#aurora::after{content:"";position:absolute;inset:0;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.v-path #aurora{display:none}
+
+/* home top: words and actions on the left, your mountain on the right */
+.home{max-width:1180px}
+.home-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 40px;align-items:center;margin-bottom:56px}
+.hero-text h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.02em}.hero-text .lead{color:var(--dim);font-size:19px;margin:8px 0 26px}
+.home .hero-card{display:block;padding:28px;transition:transform .25s ease-out,box-shadow .3s}
+.home .hero-card::before{left:var(--mx,20%);top:var(--my,10%);transform:translate(-50%,-50%);animation:none;transition:left .2s,top .2s;width:380px;height:380px}
+.home .hero-card h2{font-size:clamp(26px,3vw,36px)}.home .hero-card p{margin:10px 0 22px;font-size:17px}
+.hero-card .meter{margin-top:24px}
+.glowy{position:relative;box-shadow:0 10px 30px -8px color-mix(in oklab,var(--acc) 70%,transparent)}
+.glowy::after{content:"";position:absolute;inset:-4px;border-radius:15px;box-shadow:0 0 0 2px var(--acc);opacity:0;animation:halo 2.6s ease-out infinite}@keyframes halo{0%{opacity:.7;transform:scale(.96)}80%,100%{opacity:0;transform:scale(1.12)}}
+.see{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:8px 14px 8px 8px;border-radius:999px;color:var(--dim);font-size:15px;transition:background .2s,color .2s}
+.see:hover{background:rgba(255,255,255,.07);color:#fff}.see .ico{width:30px;height:30px;padding:8px;border-radius:50%;background:var(--acc);color:var(--acc-ink);stroke-width:2.6}
+.hero-art{position:relative}
+.mtn{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:600/540;background:color-mix(in oklab,#101011 85%,var(--tint));box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07)}
+.mtn svg{display:block;width:100%;height:100%}
+.mtn .lyr{transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.mtn .g0{stop-color:var(--acc);stop-opacity:.28}.mtn .g1{stop-color:var(--acc);stop-opacity:0}
+.mtn .mstars circle{fill:#fff;opacity:.7;animation:twinkle 3s var(--d) ease-in-out infinite alternate}
+.mtn .far{fill:color-mix(in oklab,#2b2b2e 80%,var(--tint));opacity:.7}
+.mtn .clouds ellipse{fill:rgba(255,255,255,.08)}.mtn .cloud{animation:cloud 60s var(--d) linear infinite}@keyframes cloud{from{transform:translateX(calc(var(--s)*-120px))}to{transform:translateX(calc(var(--s)*120px))}}
+.mtn .peak{fill:color-mix(in oklab,#3a3a3d 80%,var(--tint));stroke:rgba(255,255,255,.18);stroke-width:1.5}
+.mtn .shade{fill:rgba(0,0,0,.22)}.mtn .snow{fill:#f4f4f5;opacity:.92}
+.mtn .near{fill:color-mix(in oklab,#161618 85%,var(--tint))}
+.mtn .trail-bg{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.mtn .trail-on,.mtn .trail-glow{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:trailup 2.2s .3s cubic-bezier(.5,0,.2,1) forwards}
+.mtn .trail-glow{stroke-width:10;opacity:.45}@keyframes trailup{to{stroke-dashoffset:var(--f)}}
+.mtn .spark{fill:#fff;filter:drop-shadow(0 0 6px var(--acc))}
+.mstop{cursor:pointer;outline:none}.mstop .dot{fill:color-mix(in oklab,#1c1c1e 70%,var(--tint));stroke:rgba(255,255,255,.55);stroke-width:2;transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.mstop .halo{fill:var(--acc);opacity:0;transition:opacity .2s}.mstop:hover .halo,.mstop:focus-visible .halo{opacity:.2}.mstop:hover .dot{transform:scale(1.25)}
+.mstop.done .dot{fill:var(--acc);stroke:var(--acc)}.mstop .tick{fill:none;stroke:var(--acc-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtn .flag .pole{stroke:#fff;stroke-width:2.5}.mtn .flag .cloth{fill:var(--acc);transform-box:fill-box;transform-origin:left;animation:wave 1.6s ease-in-out infinite alternate}
+.mtn .flag text{fill:#fff;font:700 20px var(--display);paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:4px}
+.mtn .me{transform:translate(var(--x),var(--y));animation:climb 2.2s .3s cubic-bezier(.5,0,.2,1) both;pointer-events:none}
+@keyframes climb{from{transform:translate(260px,560px)}}
+.mtn .me .pin{fill:var(--acc);stroke:var(--acc-ink);stroke-width:1.5;transform:translateY(-20px);animation:bob 2s 2.5s ease-in-out infinite}
+.mtn .me .eye{fill:var(--acc-ink);transform:translateY(-20px);animation:bob 2s 2.5s ease-in-out infinite}
+.mtn .me .ring{fill:none;stroke:var(--acc);stroke-width:2;animation:ping 2s 2.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@media(max-width:900px){.home-top{grid-template-columns:1fr}.hero-art{order:-1}.mtn{aspect-ratio:600/540}.hero-text h1{font-size:34px}}
+
+/* up next */
+.upnext{margin-bottom:40px}.upnext ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:u}
+.un{width:100%;display:grid;grid-template-columns:44px 1fr auto auto;gap:16px;align-items:center;text-align:left;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden;transition:background .2s,transform .2s}
+.un:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
+.un-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07)}.un-i .ico{width:22px;height:22px}
+.un.now .un-i{background:var(--acc);color:var(--acc-ink)}.un.now{box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--acc) 60%,transparent)}
+.un-t b{display:block;font-size:17px}.un-t small{color:var(--dim);font-size:14px}.un-m{color:var(--dim);font-size:14px;white-space:nowrap}
+.un-go .ico{color:var(--acc)}.un[data-lock]{opacity:.55}
+
+/* ripple and tilt */
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;transform:scale(0);animation:rip .65s ease-out forwards}@keyframes rip{to{transform:scale(1);opacity:0}}
+.btn,.choice,.stop,.un,.trk{overflow:hidden}.btn:active{transform:scale(.97)}
+.tilt{transform-style:preserve-3d;will-change:transform}
+
+/* guided tour */
+#spot{position:fixed;z-index:60;border-radius:16px;box-shadow:0 0 0 9999px rgba(6,6,7,.72),0 0 0 2px var(--acc),0 0 40px 6px color-mix(in oklab,var(--acc) 40%,transparent);transition:all .45s cubic-bezier(.3,1,.4,1);pointer-events:auto;animation:fade .3s}
+#tip{position:fixed;z-index:61;padding:20px 22px;border-radius:18px;background:#f6f6f7;color:#111;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:left .45s cubic-bezier(.3,1,.4,1),top .45s cubic-bezier(.3,1,.4,1),bottom .45s cubic-bezier(.3,1,.4,1)}
+#tip.pop{animation:pop2 .4s cubic-bezier(.3,1.4,.5,1)}#tip small{color:#666;font-weight:600}#tip h3{font-size:22px;margin:4px 0 6px}#tip p{margin:0;color:#333;font-size:16px;line-height:1.5}
+#tip>div{display:flex;justify-content:space-between;align-items:center;margin-top:16px}#tip .link{color:#666;margin:0}#tip .btn{min-height:42px;padding:0 20px;background:#111;color:#fff}
+#spot.out,#tip.out{animation:fade .25s reverse forwards}
+
+/* chapter reading aids */
+.readbar{position:fixed;left:0;right:0;top:var(--hud,60px);height:3px;z-index:20;background:rgba(255,255,255,.06)}.readbar i{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(0)}
+.crumb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.crumb a{display:inline-flex;align-items:center;gap:4px}.crumb a .ico{width:18px;height:18px;transform:rotate(90deg)}
+.crumb .rt{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--dim);font-size:14px}.crumb .rt .ico{width:16px;height:16px}
+.outline{display:none}
+@media(min-width:1380px){
+  .lesson.has-outline{margin-left:max(20px,calc(50% - 680px))}
+  .outline{display:block;position:fixed;top:120px;left:calc(max(20px,50% - 680px) + 1110px);width:210px;font-size:14px}
+  .outline b{display:block;color:var(--dim);font-weight:600;margin-bottom:10px}
+  .outline ol{list-style:none;margin:0;padding:0;border-left:2px solid rgba(255,255,255,.1)}
+  .outline a{display:block;padding:6px 0 6px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--dim);text-decoration:none;line-height:1.35;transition:color .2s,border-color .2s}
+  .outline a:hover{color:#fff}.outline a.past{color:rgba(255,255,255,.75)}.outline a.on{color:#fff;border-color:var(--acc);font-weight:600}
+}
+
+/* quiz: how to answer, and art on idea cards */
+.how{margin:10px 0 0;color:var(--dim);font-size:15px}
+.idea-art{display:grid;place-items:center}.idea-art .ill{max-width:300px;margin:0}
+@media(max-width:700px){.idea-art .ill{max-width:180px}}
+
+/* track switch wipe */
+.wipe{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--wc);color:var(--wi);clip-path:circle(0 at var(--x) var(--y));animation:wipein .5s cubic-bezier(.7,0,.3,1) forwards}
+.wipe.out{animation:wipeout .55s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes wipein{to{clip-path:circle(150vmax at var(--x) var(--y))}}@keyframes wipeout{from{clip-path:circle(150vmax at 50% 50%)}to{clip-path:circle(0 at 50% 50%)}}
+.wipe-in{display:grid;justify-items:center;gap:8px;text-align:center;animation:wipetxt .9s .15s cubic-bezier(.3,1.4,.5,1) both}
+.wipe-in .ico{width:72px;height:72px;stroke-width:1.6}.wipe-in b{font:800 clamp(40px,7vw,72px) var(--display);letter-spacing:-.02em}.wipe-in small{font-size:18px;opacity:.75}
+@keyframes wipetxt{from{opacity:0;transform:translateY(24px) scale(.9)}}
+
+@media (prefers-reduced-motion:reduce){#aurora i,.mtn .cloud{animation:none}.mtn .trail-on,.mtn .trail-glow{animation:none;stroke-dashoffset:var(--f)}.mtn .me{animation:none}.glowy::after{display:none}}
+
+.btn .ico.lead{color:inherit!important}
+.how{display:flex;gap:8px;align-items:flex-start;margin:8px 0 14px}.how .ico{width:18px;height:18px;flex:none;margin-top:2px;color:var(--acc)}

@@ -189,17 +189,36 @@ function week() {
   return `<div class="week">${[-6,-5,-4,-3,-2,-1,0].map(o => { const d=new Date(); d.setDate(d.getDate()+o); const x=dayXp(o); return `<span class="${x?'did':''} ${o?'':'today'}" title="${x} XP"><i>${x?ICON.done:''}</i><small>${names[d.getDay()]}</small></span>`; }).join('')}</div>`;
 }
 function greeting() { const h = new Date().getHours(); return t(h<5?'Up late? Good.':h<12?'Good morning':h<18?'Good afternoon':'Good evening'); }
+const minutes = n => n.t==='ch' ? Math.max(5, Math.round(COURSE[n.i].blocks.length*.9)) : n.t==='lv' ? Math.max(2, Math.round(WORLDS[n.w].levels[n.l].steps.length*.35)) : 4;
+function mountainFor() {
+  const secs = sections(), nx = nextNode(), here = nx ? nx.si : secs.length-1;
+  const stops = secs.map(s => ({ name: esc(secTitle(s)), done: s.nodes.every(isDone) }));
+  return mountainScene({ stops, here, done: nx ? here/Math.max(secs.length-1,1) : 1, app: esc(project().name), label: t('Your mountain: {0} of {1} sections done', stops.filter(x=>x.done).length, stops.length) });
+}
+function upNext() {
+  const all = flat(), nx = nextNode(); if (!nx) return '';
+  const k = all.findIndex(n => n.t===nx.t && n.i===nx.i && n.w===nx.w && n.l===nx.l);
+  const list = [nx, ...all.slice(k+1).filter(n => !isDone(n) && !(n.t==='ch' && S.skipRead))].slice(0,3);
+  return `<section class="draw upnext"><h2 class="h">${t('Up next')}</h2><ol>${list.map((n,i) => `<li><button class="un ${i?'':'now'}" data-n='${JSON.stringify({t:n.t,i:n.i,w:n.w,l:n.l})}' ${i&&!isOpen(n,all)?'data-lock="1"':''}>
+    <span class="un-i">${n.t==='boss'?ico('target'):n.t==='ch'?ico('book'):ico('puzzle')}</span><span class="un-t"><b>${txt(nodeName(n))}</b><small>${esc(nodeKind(n))}</small></span><span class="un-m">${t('{0} min',minutes(n))}</span>${i?'':`<span class="un-go">${ico('arrow')}</span>`}</button></li>`).join('')}</ol></section>`;
+}
 function home() {
-  const nx = nextNode(), secs = sections(), sec = nx ? secs[nx.si] : null, today = dayXp(0), miss = missHere().length;
+  const nx = nextNode(), today = dayXp(0), miss = missHere().length;
   const got = Object.entries(S.badges||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([id])=>BADGES.find(b=>b.id===id)).filter(Boolean);
   const [d,n] = trackProgress(TRACK);
   $('#view').innerHTML = `<div class="page home">
-    <header class="hello draw"><h1>${greeting()}</h1><p>${t(S.xp?'Pick up where you left off.':'Your first lesson takes about ten minutes.')}</p></header>
-    <section class="hero-card draw">${illus(sec?sec.art:'climb','big')}<div class="hc-body">
-      ${nx?`<span class="eyebrow">${esc(nodeKind(nx))} · ${esc(TRACK.name)}</span><h2 class="hc-title">${txt(nodeName(nx))}</h2><p>${txt(nx.t==='ch'?say(COURSE[nx.i].goal):nx.t==='boss'?WORLDS[nx.w].taunt:WORLDS[nx.w].sub)}</p>
-      <button class="btn big" id="go">${ico(nx.t==='ch'?'book':'play','lead')}${t(S.xp||Object.keys(S.course).length?'Continue':'Start')}</button>`
-      :`<span class="eyebrow">${esc(TRACK.name)}</span><h2>${t('You finished this track')}</h2><p>${t('Try another track, or replay anything on your path.')}</p><a class="btn big" href="#path">${t('Open the path')}</a>`}
-      <div class="meter"><i style="width:${d/n*100}%"></i></div><small class="count">${t('{0} of {1} steps on this track',d,n)}</small><button class="link see" id="see">${ico('play','lead')}${t('See the app you will build: {0}',project().name)}</button></div></section>
+    <div class="home-top">
+      <div class="hero-text draw">
+        <h1>${greeting()}</h1><p class="lead">${t(S.xp?'Pick up where you left off.':'Your first lesson takes about ten minutes.')}</p>
+        <section class="hero-card tilt">${nx?`<span class="eyebrow">${esc(nodeKind(nx))} · ${t('{0} min',minutes(nx))}</span><h2 class="hc-title">${txt(nodeName(nx))}</h2><p>${txt(nx.t==='ch'?say(COURSE[nx.i].goal):nx.t==='boss'?WORLDS[nx.w].taunt:WORLDS[nx.w].sub)}</p>
+          <button class="btn big glowy" id="go">${ico(nx.t==='ch'?'book':'play','lead')}${t(S.xp||Object.keys(S.course).length?'Continue':'Start')}</button>`
+          :`<span class="eyebrow">${esc(TRACK.name)}</span><h2>${t('You finished this track')}</h2><p>${t('Try another track, or replay anything on your path.')}</p><a class="btn big" href="#path">${t('Open the path')}</a>`}
+          <div class="meter"><i style="width:${d/n*100}%"></i></div><small class="count">${t('{0} of {1} steps on this track',d,n)}</small></section>
+        <button class="see" id="see">${ico('play')}<span>${t('See the app you will build: {0}',project().name)}</span></button>
+      </div>
+      <div class="hero-art">${mountainFor()}</div>
+    </div>
+    ${upNext()}
     <div class="tiles-row">
       <section class="tile draw">${ring(today/GOAL, `<b data-count="${today}">${today}</b><small>/ ${GOAL} XP</small>`)}<div><h3>${t('Daily goal')}</h3><p>${t(today>=GOAL?'Done for today. Anything more is a bonus.':'One level is about 40 XP.')}</p></div></section>
       <section class="tile draw"><div class="streak">${ICON.day}<b data-count="${S.streak}">${S.streak}</b></div><div><h3>${t(S.streak===1?'{0} day in a row':'{0} days in a row',S.streak)}</h3>${week()}</div></section>
@@ -211,6 +230,46 @@ function home() {
   if ($('#go')) $('#go').onclick = () => openNode(nx, $('.hc-title'));
   $('#see').onclick = showFinal;
   if ($('#fix')) $('#fix').onclick = () => play('review',0);
+  $$('.un').forEach(b => b.onclick = () => { if (b.dataset.lock) { sfx.no(); return toast(t('Finish the step before it first')); } openNode(JSON.parse(b.dataset.n), $('b',b)); });
+  wireMountain($('.hero-art'), k => { const nx2 = nextNode(); if (nx2 && k===nx2.si) return openNode(nx2, $('.hc-title')); location.hash='path'; setTimeout(()=>{ const el=$('#sec-'+k); if (el) scrollTo({top:el.offsetTop-60,behavior:calm?'auto':'smooth'}); }, 60); });
+  if (!S.toured) setTimeout(tour, calm?50:900);
+}
+
+/* ---------- guided tour ---------- */
+function tour(force) {
+  if ($('#spot') || $('#welcome') || $('#cele') || G || location.hash.replace('#','')!=='home' && location.hash) return;
+  const vis = sel => { const e = $(sel); return e && e.getClientRects().length && getComputedStyle(e).visibility!=='hidden' ? e : null; };
+  const steps = [
+    ['#go', 'Start here', 'Continue always opens the next step: a chapter to read, a level to practise, or a challenge.'],
+    ['.mtn', 'Your mountain', 'Each stop is a part of your path. The marker shows where you are. The app you build waits at the top.'],
+    ['.upnext', 'What comes after', 'The next few steps and about how long each one takes.'],
+    ['#nav a[href="#path"]', 'The whole path', 'Every chapter, level and challenge in order. Open anything you have unlocked.'],
+    ['#track', 'Switch tracks', 'Learn another language any time. Your progress is kept for each one.'],
+    ['#nav a[href="#profile"]', 'Your progress', 'Badges, your week, themes and settings.'],
+  ].filter(([sel]) => vis(sel));
+  if (!steps.length) return;
+  let k = 0; const spot = document.createElement('div'), tip = document.createElement('div');
+  spot.id='spot'; tip.id='tip'; tip.setAttribute('role','dialog'); tip.setAttribute('aria-live','polite'); document.body.append(spot, tip);
+  const end = () => { S.toured=1; save(); setTimeout(celebrate, 400); spot.classList.add('out'); tip.classList.add('out'); setTimeout(()=>{ spot.remove(); tip.remove(); }, calm?0:250); removeEventListener('resize', place); removeEventListener('keydown', key); };
+  const place = () => {
+    const el = vis(steps[k][0]); if (!el) return;
+    const r = el.getBoundingClientRect(), pad = 8;
+    Object.assign(spot.style, { left:r.left-pad+'px', top:r.top-pad+'px', width:r.width+pad*2+'px', height:r.height+pad*2+'px' });
+    const tw = Math.min(340, innerWidth-24), below = r.bottom + 16 + 190 < innerHeight;
+    tip.style.width = tw+'px'; tip.style.left = Math.max(12, Math.min(innerWidth-tw-12, r.left + r.width/2 - tw/2))+'px';
+    tip.style.top = below ? r.bottom+16+'px' : ''; tip.style.bottom = below ? '' : innerHeight-r.top+16+'px'; tip.dataset.side = below ? 'below' : 'above';
+  };
+  const draw = () => {
+    const [sel,h,p] = steps[k], el = vis(sel);
+    el.scrollIntoView({ block: el.getBoundingClientRect().height > innerHeight*.6 ? 'start' : 'center', behavior:'instant' });
+    tip.innerHTML = `<small>${k+1} / ${steps.length}</small><h3>${t(h)}</h3><p>${t(p)}</p><div><button class="link skip">${t('Skip the tour')}</button><button class="btn nexttip">${t(k===steps.length-1?'Got it':'Next')}</button></div>`;
+    tip.classList.remove('pop'); void tip.offsetWidth; tip.classList.add('pop');
+    $('.skip',tip).onclick = end; $('.nexttip',tip).onclick = () => { if (++k>=steps.length) end(); else draw(); }; $('.nexttip',tip).focus({preventScroll:true});
+    place();
+  };
+  const key = e => { if (e.key==='Escape') end(); };
+  addEventListener('resize', place); addEventListener('keydown', key); addEventListener('hashchange', end, { once:true }); spot.onclick = end;
+  draw();
 }
 
 /* ---------- badges and level-up ---------- */
@@ -229,13 +288,13 @@ function checkBadges() {
 }
 const badgeHTML = b => { const on = S.badges?.[b.id]; return `<div class="badge ${on?'on':''}" title="${esc(pick(b.desc))}"><span class="medal">${ico(b.icon)}</span><b>${esc(pick(b.name))}</b><small>${esc(pick(b.desc))}</small></div>`; };
 function celebrate() {
-  if (G || $('#cele') || $('#welcome') || !queue.length) return;
+  if (G || $('#cele') || $('#welcome') || $('#spot') || !queue.length) return;
   const q = queue.shift(), lvl = q.level;
   const el = document.createElement('div'); el.id='cele'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
   el.innerHTML = `<div class="cele-card"><div class="rays"></div>${lvl?`<div class="lvl"><small>${t('Level')}</small><b>${lvl}</b></div>`:`<span class="medal big">${ico(q.badge.icon)}</span>`}
     <span class="eyebrow">${t(lvl?'Level up':'New badge')}</span><h2>${lvl?t('You reached level {0}',lvl):esc(pick(q.badge.name))}</h2><p>${lvl?t('Next level at {0} XP.',60*lvl*lvl):esc(pick(q.badge.desc))}</p><button class="btn">${t('Nice')}</button></div>`;
   document.body.append(el); sfx.win(); confetti(60); vibe(true);
-  const close = () => { el.classList.add('out'); setTimeout(()=>{ el.remove(); celebrate(); }, calm?0:260); };
+  const close = () => { el.classList.add('out'); setTimeout(()=>{ el.remove(); celebrate(); if (!queue.length && !S.toured) setTimeout(tour, 300); }, calm?0:260); };
   $('.btn',el).onclick = close; el.onclick = e => { if (e.target===el) close(); }; $('.btn',el).focus();
 }
 const vibe = ok => { if (S.sound) navigator.vibrate?.(ok?18:[40,50,40]); };
@@ -255,6 +314,7 @@ function profile() {
       <button class="set" id="s-snd">${ico(S.sound?'chat':'cross')}<span><b>${t('Sound and vibration')}</b><small>${t(S.sound?'On':'Off')}</small></span></button>
       <button class="set" id="s-lang">${ico('globe')}<span><b>${t('Language')}</b><small>${LANG==='fr'?'Français':'English'}</small></span></button>
       <button class="set" id="s-read">${ico('book')}<span><b>${t('Continue skips reading')}</b><small>${t(S.skipRead?'On: Continue goes to practice':'Off: Continue includes chapters')}</small></span></button>
+      <button class="set" id="s-tour">${ico('target')}<span><b>${t('Show the tour again')}</b><small>${t('A quick guide to the home page')}</small></span></button>
       <button class="set" id="s-wel">${ico('rocket')}<span><b>${t('Show the welcome again')}</b><small>${t('Choose language, track and level')}</small></span></button></section>
   </div>`;
   themesInto($('#themes-box'));
@@ -262,6 +322,7 @@ function profile() {
   $('#s-lang').onclick = () => { S.lang = LANG==='fr'?'en':'fr'; setLang(S.lang); save(); refresh(); };
   $('#s-read').onclick = () => { S.skipRead=!S.skipRead; save(); refresh(); };
   $('#s-wel').onclick = () => welcome();
+  $('#s-tour').onclick = () => { S.toured=0; save(); location.hash='home'; };
 }
 const refresh = () => { const y=scrollY; route(true); scrollTo(0,y); };
 
@@ -348,8 +409,8 @@ const BLOCKS = {
   ask: x => `<section class="quiz"><h2>${t('Check yourself')}</h2><p>${txt(say(x.q))}</p><div class="opts">${shuffle(x.o).map(o=>`<button class="opt" data-ok="${+(o===x.o[0])}">${txt(say(o))}</button>`).join('')}</div><p class="why" role="status" data-w="${esc(say(x.w))}"></p></section>`,
 };
 function chapter(i) {
-  const c = COURSE[i], last = i===COURSE.length-1;
-  $('#view').innerHTML = `<article class="page lesson"><nav class="crumb"><a href="#path">${t('Your path')}</a><span>${t('Chapter {0} of {1}',i+1,COURSE.length)}</span></nav><div class="title-row draw">${ico(CHAPTER_ICONS[i])}<h1 class="hero-t">${txt(say(c.title))}</h1></div><p class="goal">${txt(say(c.goal))}</p>
+  const c = COURSE[i], last = i===COURSE.length-1, mins = minutes({t:'ch',i});
+  $('#view').innerHTML = `<div class="readbar" aria-hidden="true"><i></i></div><article class="page lesson"><nav class="crumb"><a href="#path">${ico('chevron')}${t('Your path')}</a><span>${t('Chapter {0} of {1}',i+1,COURSE.length)}</span><span class="rt">${ico('book')}${t('{0} min',mins)}</span></nav><div class="title-row draw">${ico(CHAPTER_ICONS[i])}<h1 class="hero-t">${txt(say(c.title))}</h1></div><p class="goal">${txt(say(c.goal))}</p>
     ${i===0 ? showcase('draw first') : buildStrip(i)}
     ${c.blocks.map(([k,x])=>BLOCKS[k](x)).join('')}
     ${i>1?`<p class="help">${t('Stuck? Compare your code with the finished project in the {0} folder on GitHub.',TRACK.example)}</p>`:''}
@@ -367,12 +428,33 @@ function chapter(i) {
     if (ok) { $$('.opt',q).forEach(o=>o.disabled=true); w.innerHTML=txt(w.dataset.w); sfx.ok(0); } else { w.textContent=t('Not that one. Try again.'); sfx.no(); } });
   $$('.read').forEach(f => { if ($('.try',f)) wireRunner(f); });
   $$('.open-final').forEach(b => b.onclick = showFinal);
+  readingAids();
   $('#fin').onclick = () => {
     if (!S.course[c.id]) { S.course[c.id]=1; gain(40); S.coins+=10; playedToday(); const nf=project().features.filter(([ch])=>ch===i); toast(nf.length?t('New in {0}: {1}',project().name,pick(nf[0][1])):t('Chapter done. +40 XP')); }
     save(); if (last) { confetti(90); sfx.win(); toast(t('Course finished. You built a complete project!')); } else sfx.ok(1);
     location.hash='path';
   };
 }
+/* Reading progress, and an outline of the chapter that follows your scroll. */
+let readObs = null;
+function readingAids() {
+  const art = $('.lesson'), bar = $('.readbar i'), heads = $$('.lesson > h2');
+  heads.forEach((h,k) => h.id = 'part-'+k);
+  if (heads.length >= 2) {
+    art.classList.add('has-outline');
+    art.insertAdjacentHTML('beforeend', `<nav class="outline" aria-label="${t('In this chapter')}"><b>${t('In this chapter')}</b><ol>${heads.map((h,k)=>`<li><a href="#part-${k}" data-k="${k}">${esc(h.textContent)}</a></li>`).join('')}<li><a href="#fin" data-k="end">${t('Finish')}</a></li></ol></nav>`);
+    $$('.outline a').forEach(a => a.onclick = e => { e.preventDefault(); const el = a.dataset.k==='end' ? $('#fin') : heads[a.dataset.k]; scrollTo({ top: el.getBoundingClientRect().top + scrollY - 90, behavior: calm?'auto':'smooth' }); });
+  }
+  const onScroll = () => {
+    if (!bar.isConnected) return removeEventListener('scroll', onScroll);
+    const max = art.offsetTop + art.offsetHeight - innerHeight; bar.style.transform = `scaleX(${Math.max(0, Math.min(1, scrollY / Math.max(max,1)))})`;
+    let cur = -1; heads.forEach((h,k) => { if (h.getBoundingClientRect().top < innerHeight*.35) cur = k; });
+    const atEnd = $('#fin').getBoundingClientRect().top < innerHeight*.8;
+    $$('.outline a').forEach(a => { const on = atEnd ? a.dataset.k==='end' : +a.dataset.k===cur; a.classList.toggle('on', on); a.classList.toggle('past', !atEnd && a.dataset.k!=='end' && +a.dataset.k<cur || atEnd && a.dataset.k!=='end'); });
+  };
+  addEventListener('scroll', onScroll, { passive:true }); onScroll();
+}
+
 /* ---------- choosing a track ---------- */
 function trackProgress(tr) { const lv = trackLevels(tr), total = lv.reduce((a,w)=>a+w.n+1,0); const done = lv.reduce((a,w)=>a+(S.boss[w.id]?1:0)+Array.from({length:w.n},(_,l)=>S.stars[w.id+'-'+l]?1:0).reduce((x,y)=>x+y,0),0); return [done,total]; }
 function trackRow() {
@@ -381,8 +463,13 @@ function trackRow() {
 function switchTrack(id) {
   if (id===TRACK.id) return;
   S.track = id; setTrack(id); save(); sfx.ok(0);
-  if (!calm && S.theme==='auto') { const f=document.createElement('i'); f.className='swap'; document.body.append(f); f.addEventListener('animationend',()=>f.remove()); }
-  route(); scrollTo(0,0); toast(t('Track: {0}', TRACK.name));
+  const from = ($('#track')||document.body).getBoundingClientRect();
+  if (!calm) {
+    const w = document.createElement('div'); w.className='wipe'; w.style.setProperty('--wc', TRACK.palette.c); w.style.setProperty('--wi', TRACK.palette.ink); w.style.setProperty('--x', from.left+from.width/2+'px'); w.style.setProperty('--y', from.top+from.height/2+'px');
+    w.innerHTML = `<div class="wipe-in">${ico(TRACK.icon)}<b>${esc(TRACK.name)}</b><small>${esc(pick(TRACK.tagline))}</small></div>`;
+    document.body.append(w); setTimeout(() => { route(); scrollTo(0,0); }, 420); setTimeout(() => w.classList.add('out'), 900); setTimeout(() => w.remove(), 1500);
+  } else { route(); scrollTo(0,0); }
+  toast(t('Track: {0}', TRACK.name));
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-track]'); if (b) { closeTracks(); switchTrack(b.dataset.track); return; }
@@ -454,12 +541,14 @@ function step() {
   const box=$('.sheet'), main=$('.main');
   const wide = !!s.code; box.classList.toggle('wide', wide);
   if (learn) {
-    box.innerHTML = `<div class="idea"><span class="kind">${ico('idea')}${t('New idea')}</span><h2>${txt(s.h)}</h2><p>${txt(s.p)}</p>${s.scene?sceneHTML(s.scene,say,true):''}</div>${s.code?`<pre tabindex="0">${paint(s.code)}</pre>`:''}`;
+    box.innerHTML = `<div class="idea"><span class="kind">${ico('idea')}${t('New idea')}</span><h2>${txt(s.h)}</h2><p>${txt(s.p)}</p>${s.scene?sceneHTML(s.scene,say,true):''}</div>${s.code?`<pre tabindex="0">${paint(s.code)}</pre>`:s.scene?'':`<div class="idea-art">${illus(WORLD_ART[TRACK.id]?.[G.w]||'layers','big')}</div>`}`;
+    if (!s.code && !s.scene) box.classList.add('wide');
     main.onclick = () => { sfx.tap(); G.right++; G.i++; step(); }; main.focus({preventScroll:true}); alive($('#play'));
     return;
   }
   const KIND = { pick:['target','Quiz'], fill:['puzzle','Fill in the code'], order:['layers','Put in order'], match:['link','Match the pairs'], bug:['bug','Find the bug'], req:['send','Build the request'] }[s.t];
-  box.innerHTML = `<div><span class="kind">${ico(KIND[0])}${t(KIND[1])}</span><h2>${txt(s.q)}</h2>${wide&&s.t!=='bug'?`<pre>${paint(s.code)}</pre>`:''}</div><div class="side"></div>`;
+  const HOW = { pick:'Choose one answer.', fill:'Tap the tiles to fill the gaps in order. Tap a filled gap to empty it.', order:'Tap the lines in the order they run. Tap a placed line to take it back.', match:'Tap an item on the left, then its partner on the right.', bug:'Tap the line with the mistake.', req:'Pick a method and a path, then send the request.' }[s.t];
+  box.innerHTML = `<div><span class="kind">${ico(KIND[0])}${t(KIND[1])}</span><h2>${txt(s.q)}</h2><p class="how">${ico('idea')}${t(HOW)}</p>${wide&&s.t!=='bug'?`<pre>${paint(s.code)}</pre>`:''}</div><div class="side"></div>`;
   const side = wide ? $('.side',box) : box;
   if (!wide) $('.side',box).remove();
   if (s.t==='pick'||s.t==='bug'||s.t==='match') main.hidden = true;
@@ -593,5 +682,20 @@ addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => { if (G) quit(); else route(); });
 history.scrollRestoration='manual';
+/* press ripple on buttons, and a gentle 3D tilt on cards marked .tilt */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn,.choice,.stop,.un,.trk'); if (!b || calm || b.disabled) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height)*2, i = document.createElement('i');
+  i.className = 'ripple'; Object.assign(i.style, { width:d+'px', height:d+'px', left:e.clientX-r.left-d/2+'px', top:e.clientY-r.top-d/2+'px' });
+  if (getComputedStyle(b).position==='static') b.style.position='relative';
+  b.append(i); setTimeout(() => i.remove(), 650);
+});
+document.addEventListener('pointermove', e => {
+  if (calm || e.pointerType!=='mouse') return;
+  const c = e.target.closest?.('.tilt'); $$('.tilt.tilting').forEach(x => { if (x!==c) { x.classList.remove('tilting'); x.style.transform=''; } });
+  if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+  c.classList.add('tilting'); c.style.transform = `perspective(1000px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg)`;
+  c.style.setProperty('--mx', (x+.5)*100+'%'); c.style.setProperty('--my', (y+.5)*100+'%');
+});
 load().then(() => { hud(); if (!S.welcomed) { hud(); welcome(); } route(); });
 }
