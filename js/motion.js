@@ -34,13 +34,20 @@ const LINES = {
   bug: ['M9 8a3 3 0 0 1 6 0v1H9z','M7 10h10v4a5 5 0 0 1-10 0z','M12 10v9','M4 12h3','M17 12h3','M4.5 17.5 7.5 15.5','M19.5 17.5l-3-2','M5 7l2.5 2','M19 7l-2.5 2'],
   send: ['M21 3 10 14','M21 3l-7 18-4-7-7-4z'],
   flame: ['M12 2.5c1 4.5 6 6 6 11.5a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6.500C9.500 9.500 10.500 10 11 11c.500-3 0-5.500 1-8.500z'.replace(/\.(\d)00/g,'.$1')],
+  home: ['M3.5 11 12 4l8.5 7','M6 9.500V20h12V9.500','M10 20v-5.500h4V20'].map(p=>p.replace(/\.(\d)00/g,'.$1')),
+  user: [dot(12,8,4),'M4 21c1-4.500 4.500-7 8-7s7 2.500 8 7'].map(p=>p.replace(/\.(\d)00/g,'.$1')),
+  play: ['M8 5v14l11-7z'],
+  star: ['M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800L3.500 9.700l5.900-.900z'.replace(/\.(\d)00/g,'.$1')],
+  day: ['M4 6h16v14H4z','M4 10h16','M8 3v4','M16 3v4','M9 15l2 2 4-4'],
+  medal: [dot(12,15,5),'M8.500 11 5 3h4l3 6','M15.500 11 19 3h-4l-3 6','M12 13v4'].map(p=>p.replace(/\.(\d)00/g,'.$1')),
+  gear: [dot(12,12,3),'M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100'.replace(/\.(\d)00/g,'.$1')],
   idea: ['M9 18h6','M10 21h4','M12 3a6 6 0 0 0-3.500 10.900V16h7v-2.100A6 6 0 0 0 12 3z'.replace(/\.(\d)00/g,'.$1')],
   tick: ['m5 12.5 4.5 4.5L19 7.5'], cross: ['m6 6 12 12','M18 6 6 18'],
 };
 const ico = (n, cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${LINES[n].map((d,i)=>`<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
 const AREA_ICONS = ['layers','link','globe','data','sliders','alert','shield','rocket'];
 const CHAPTER_ICONS = ['globe','rocket','chat','braces','list','inbox','link','data','alert','checks','flask','box'];
-const NAV_ICONS = { '#course':'book', '#climb':'peak', '#cards':'cards', '#missions':'terminal', '#themes':'drop' };
+const NAV_ICONS = { '#home':'home', '#path':'peak', '#cards':'cards', '#missions':'terminal', '#profile':'user' };
 /* an icon inside a progress ring */
 const ringed = (icon, part) => `<div class="ringed draw" style="--part:${part}"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="fill" pathLength="1" cx="50" cy="50" r="46" transform="rotate(-90 50 50)"/></svg>${ico(icon)}</div>`;
 
