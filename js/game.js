@@ -124,6 +124,31 @@ function hero(el) { heroPending=!!el; $$('[style*=view-transition-name]').forEac
 const secTitle = s => s.ch!==null ? say(COURSE[s.ch].title) : WORLDS[s.w].name;
 const secGoal = s => s.ch!==null ? say(COURSE[s.ch].goal) : WORLDS[s.w].sub;
 
+/* ---------- the app you build ---------- */
+const project = () => PROJECTS[TRACK.id];
+function featState() {
+  const P = project(); let next = -1;
+  const f = P.features.map(([ch, name], k) => { const done = !!S.course[COURSE[ch]?.id]; if (!done && next<0) next = k; return { ch, name:pick(name), done }; });
+  if (next>=0) f[next].next = true;
+  return f;
+}
+function showcase(cls='') {
+  const P = project(), f = featState(), got = f.filter(x=>x.done).length;
+  return `<section class="showcase ${cls}"><div class="sc-text"><span class="eyebrow">${t(got===f.length?'You built it':'What you will build')}</span><h2>${esc(P.name)}</h2><p>${esc(pick(P.pitch))}</p>
+    <ul class="feats">${f.map(x=>`<li class="${x.done?'done':x.next?'nxt':''}"><a href="#course-${x.ch+1}">${x.done?ICON.done:x.next?ico('arrow'):'<i></i>'}<span>${esc(x.name)}</span><small>${t('Chapter {0}',x.ch+1)}</small></a></li>`).join('')}</ul>
+    <div class="meter"><i style="width:${got/f.length*100}%"></i></div><small class="count">${t('{0} of {1} features built',got,f.length)}</small></div>
+    ${terminal()}</section>`;
+}
+const terminal = () => { const P = project(); return `<div class="term" data-p="${TRACK.id}" aria-label="${t('Demo of the finished app')}"><div class="term-bar"><i></i><i></i><i></i><span>${esc(P.file)}</span></div><div class="term-body" role="log"></div><div class="term-steps">${[...new Set(P.demo.map(d=>pick(d.say)))].map((x,i)=>`<button aria-pressed="${!i}">${esc(x)}</button>`).join('')}</div></div>`; };
+function showFinal() {
+  const el = document.createElement('div'); el.id='final'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+  el.innerHTML = `<div class="final-card">${showcase()}<button class="x" aria-label="${t('Close')}">${ICON.close}</button></div>`;
+  document.body.append(el); document.body.style.overflow='hidden'; $$('.term',el).forEach(playDemo); alive(el);
+  const close = () => { el.classList.add('out'); document.body.style.overflow=''; setTimeout(()=>el.remove(), calm?0:260); removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key==='Escape') close(); };
+  addEventListener('keydown', esc_); $('.x',el).onclick = close; el.onclick = e => { if (e.target===el || e.target.closest('.feats a')) close(); }; $('.x',el).focus();
+}
+
 function path() {
   const secs = sections(), all = flat(), nx = nextNode(), here = nx ? nx.si : secs.length-1;
   const band = (s, si) => {
@@ -139,7 +164,7 @@ function path() {
       <div class="in"><div class="intro-col">${illus(s.art, got===s.nodes.length?'won':'')}<span class="eyebrow">${s.ch!==null?t('Chapter {0}',s.ch+1):t('Bonus area')}</span><h2>${txt(secTitle(s))}</h2><p class="sub">${txt(secGoal(s))}</p><div class="meter"><i style="width:${got/s.nodes.length*100}%"></i></div><div class="count">${t('{0} of {1} done',got,s.nodes.length)}</div></div>
       <div class="route draw">${s.nodes.map(row).reverse().join('')}</div></div></section>`;
   };
-  $('#view').innerHTML = `<h1 class="sr">${t('Your path')}</h1>${secs.map(band).reverse().join('')}
+  $('#view').innerHTML = `<h1 class="sr">${t('Your path')}</h1><section class="peak-top" style="background:linear-gradient(${SKY[9]||SKY[8]},${SKY[8]})">${starfield()}<div class="in1">${showcase('draw')}</div></section>${secs.map(band).reverse().join('')}
     <div class="next">${nx ? `<div><b>${txt(nodeName(nx))}</b><span>${esc(nodeKind(nx))}</span></div>` : `<div><b>${t('Summit reached')}</b><span>${t(missHere().length?'A few weak spots left':'Replay anything you like')}</span></div>`}
       ${missHere().length?`<button class="btn alt" id="fix">${t('Review {0}',Math.min(missHere().length,8))}</button>`:''}${nx?`<button class="btn" id="go">${t(S.xp||Object.keys(S.course).length?'Continue':'Start')}${ico('arrow')}</button>`:''}</div>`;
   $$('.stop').forEach(b => b.onclick = () => {
@@ -174,7 +199,7 @@ function home() {
       ${nx?`<span class="eyebrow">${esc(nodeKind(nx))} · ${esc(TRACK.name)}</span><h2 class="hc-title">${txt(nodeName(nx))}</h2><p>${txt(nx.t==='ch'?say(COURSE[nx.i].goal):nx.t==='boss'?WORLDS[nx.w].taunt:WORLDS[nx.w].sub)}</p>
       <button class="btn big" id="go">${ico(nx.t==='ch'?'book':'play','lead')}${t(S.xp||Object.keys(S.course).length?'Continue':'Start')}</button>`
       :`<span class="eyebrow">${esc(TRACK.name)}</span><h2>${t('You finished this track')}</h2><p>${t('Try another track, or replay anything on your path.')}</p><a class="btn big" href="#path">${t('Open the path')}</a>`}
-      <div class="meter"><i style="width:${d/n*100}%"></i></div><small class="count">${t('{0} of {1} steps on this track',d,n)}</small></div></section>
+      <div class="meter"><i style="width:${d/n*100}%"></i></div><small class="count">${t('{0} of {1} steps on this track',d,n)}</small><button class="link see" id="see">${ico('play','lead')}${t('See the app you will build: {0}',project().name)}</button></div></section>
     <div class="tiles-row">
       <section class="tile draw">${ring(today/GOAL, `<b data-count="${today}">${today}</b><small>/ ${GOAL} XP</small>`)}<div><h3>${t('Daily goal')}</h3><p>${t(today>=GOAL?'Done for today. Anything more is a bonus.':'One level is about 40 XP.')}</p></div></section>
       <section class="tile draw"><div class="streak">${ICON.day}<b data-count="${S.streak}">${S.streak}</b></div><div><h3>${t(S.streak===1?'{0} day in a row':'{0} days in a row',S.streak)}</h3>${week()}</div></section>
@@ -184,6 +209,7 @@ function home() {
     <section class="draw"><h2 class="h">${t('Badges')} <a href="#profile">${t('See all {0}',BADGES.length)}</a></h2>${got.length?`<div class="badges mini">${got.map(badgeHTML).join('')}</div>`:`<p class="muted">${t('Finish your first level to earn a badge.')}</p>`}</section>
   </div>`;
   if ($('#go')) $('#go').onclick = () => openNode(nx, $('.hc-title'));
+  $('#see').onclick = showFinal;
   if ($('#fix')) $('#fix').onclick = () => play('review',0);
 }
 
@@ -302,6 +328,14 @@ function themesInto(box) {
 const say = p => typeof p==='string' ? p : spaced(p[LANG==='fr'?1:0]);
 const osName = () => S.os || (/win/i.test(navigator.platform||navigator.userAgent) ? 'win' : 'mac');
 const nextChapter = () => COURSE.findIndex(c => !S.course[c.id]);
+function buildStrip(i) {
+  const f = featState(), got = f.filter(x=>x.done).length;
+  return `<div class="strip draw"><div class="dots2">${f.map(x=>`<i class="${x.done?'on':x.ch===i?'here':''}" title="${esc(x.name)}"></i>`).join('')}</div><span>${t('Building {0}: {1} of {2} features',project().name,got,f.length)}</span><button class="btn alt open-final">${ico('play','lead')}${t('See the finished app')}</button></div>`;
+}
+function adds(i) {
+  const nf = project().features.filter(([ch])=>ch===i);
+  return nf.length ? `<aside class="adds draw">${ico('box')}<div><b>${t('This chapter adds to {0}',project().name)}</b><p>${nf.map(([,n])=>esc(pick(n))).join(' · ')}</p></div></aside>` : '';
+}
 const BLOCKS = {
   p: x => `<p>${txt(say(x))}</p>`,
   h: x => `<h2>${txt(say(x))}</h2>`,
@@ -316,9 +350,10 @@ const BLOCKS = {
 function chapter(i) {
   const c = COURSE[i], last = i===COURSE.length-1;
   $('#view').innerHTML = `<article class="page lesson"><nav class="crumb"><a href="#path">${t('Your path')}</a><span>${t('Chapter {0} of {1}',i+1,COURSE.length)}</span></nav><div class="title-row draw">${ico(CHAPTER_ICONS[i])}<h1 class="hero-t">${txt(say(c.title))}</h1></div><p class="goal">${txt(say(c.goal))}</p>
+    ${i===0 ? showcase('draw first') : buildStrip(i)}
     ${c.blocks.map(([k,x])=>BLOCKS[k](x)).join('')}
     ${i>1?`<p class="help">${t('Stuck? Compare your code with the finished project in the {0} folder on GitHub.',TRACK.example)}</p>`:''}
-    <div class="acts end-acts"><button class="btn" id="fin">${t(last?'Finish the course':'Done, back to my path')}${ico('arrow')}</button></div>${i?`<p><a href="#course-${i}">${t('Previous chapter')}</a></p>`:''}</article>`;
+    ${adds(i)}<div class="acts end-acts"><button class="btn" id="fin">${t(last?'Finish the course':'Done, back to my path')}${ico('arrow')}</button></div>${i?`<p><a href="#course-${i}">${t('Previous chapter')}</a></p>`:''}</article>`;
   $$('.read').forEach(f => {
     const lines=$$('.ln',f), notes=$$('.notes button',f);
     const show = (b, move) => { notes.forEach(n=>n.classList.toggle('on',n===b)); let first=null; lines.forEach(l=>{ const hit=!first && l.textContent.includes(b.dataset.m); l.classList.toggle('hit',hit); if (hit) first ||= l; });
@@ -331,8 +366,9 @@ function chapter(i) {
   $$('.quiz .opt').forEach(b => b.onclick = () => { const q=b.closest('.quiz'), w=$('.why',q), ok=!!+b.dataset.ok; b.classList.add(ok?'good-a':'bad-a'); b.disabled=true; b.insertAdjacentHTML('beforeend',ico(ok?'tick':'cross','mark')); if (ok) burst(b);
     if (ok) { $$('.opt',q).forEach(o=>o.disabled=true); w.innerHTML=txt(w.dataset.w); sfx.ok(0); } else { w.textContent=t('Not that one. Try again.'); sfx.no(); } });
   $$('.read').forEach(f => { if ($('.try',f)) wireRunner(f); });
+  $$('.open-final').forEach(b => b.onclick = showFinal);
   $('#fin').onclick = () => {
-    if (!S.course[c.id]) { S.course[c.id]=1; gain(40); S.coins+=10; playedToday(); toast(t('Chapter done. +40 XP')); }
+    if (!S.course[c.id]) { S.course[c.id]=1; gain(40); S.coins+=10; playedToday(); const nf=project().features.filter(([ch])=>ch===i); toast(nf.length?t('New in {0}: {1}',project().name,pick(nf[0][1])):t('Chapter done. +40 XP')); }
     save(); if (last) { confetti(90); sfx.win(); toast(t('Course finished. You built a complete project!')); } else sfx.ok(1);
     location.hash='path';
   };
@@ -373,7 +409,7 @@ function route(quiet) {
     if (v!=='path') scrollTo(0,0);
     hud(); n>=0 ? chapter(n) : VIEWS[v]();
     if (n>=0 && heroPending) $('.hero-t').style.viewTransitionName='hero'; heroPending=false;
-    movePill(); alive();
+    movePill(); alive(); $$('#view .term').forEach(playDemo);
   };
   const same = quiet || lastView===v+n; lastView = v+n;
   if (!same && !calm && document.startViewTransition && S.welcomed) {
